@@ -1,0 +1,72 @@
+--// Load Rayfield UI Library
+local Rayfield = loadstring(game:HttpGet("https://raw.githubusercontent.com/SiriusSoftwareLtd/Rayfield/refs/heads/main/source.lua"))()
+
+--// Daftar posisi teleport
+local positions = {
+    Vector3.new(-624, 250, -384),
+    Vector3.new(-1204, 261, -488),
+    Vector3.new(-1400, 578, -951),
+    Vector3.new(-1703, 816, -1401),
+    Vector3.new(-3222, 1716, -2598)
+}
+
+--// Variabel
+local player = game.Players.LocalPlayer
+local teleportEnabled = false
+local teleportDelay = 2 -- default 2 detik
+
+--// Buat Window
+local Window = Rayfield:CreateWindow({
+    Name = "Teleport Menu",
+    LoadingTitle = "Loading Teleport GUI",
+    LoadingSubtitle = "by Script",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "TeleportGUI",
+        FileName = "TPConfig"
+    },
+    Discord = {
+        Enabled = false
+    },
+    KeySystem = false
+})
+
+--// Tab Utama
+local MainTab = Window:CreateTab("Teleport", 4483362458)
+
+--// Toggle Auto Teleport
+MainTab:CreateToggle({
+    Name = "Auto Teleport",
+    CurrentValue = false,
+    Flag = "TeleportToggle",
+    Callback = function(Value)
+        teleportEnabled = Value
+    end
+})
+
+--// Slider Delay Teleport
+MainTab:CreateSlider({
+    Name = "Teleport Delay (detik)",
+    Range = {1, 10},
+    Increment = 1,
+    Suffix = "s",
+    CurrentValue = teleportDelay,
+    Flag = "TeleportDelay",
+    Callback = function(Value)
+        teleportDelay = Value
+    end
+})
+
+--// Loop Teleportasi
+task.spawn(function()
+    while true do
+        if teleportEnabled and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            for _, pos in ipairs(positions) do
+                if not teleportEnabled then break end
+                player.Character:MoveTo(pos)
+                task.wait(teleportDelay)
+            end
+        end
+        task.wait(0.5)
+    end
+end)
